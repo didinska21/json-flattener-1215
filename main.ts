@@ -75,14 +75,14 @@ function solve(s) {
   function parseArrayRaw() {
     // s[i] is '['; returns compact JSON text of the array
     const start = i;
-    let depth = 0, hasWs = false;
+    let depth = 0, hasWs = false, hasEsc = false;
     while (i < n) {
       const c = s.charCodeAt(i);
       if (c === 34) { // string inside array: skip it whole
         i++;
         while (i < n) {
           const d = s.charCodeAt(i);
-          if (d === 92) { i += 2; continue; }
+          if (d === 92) { hasEsc = true; i += 2; continue; }
           i++;
           if (d === 34) break;
         }
@@ -97,6 +97,9 @@ function solve(s) {
       i++;
     }
     const raw = s.slice(start, i);
+    // kit guarantees array text is already canonical; if escapes appear
+    // anyway, canonicalize through JSON.parse/stringify
+    if (hasEsc) return JSON.stringify(JSON.parse(raw));
     if (!hasWs) return raw;
     let out = "", j = 0;
     while (j < raw.length) {
@@ -161,7 +164,8 @@ function solve(s) {
             if (d === 44 || d === 125 || d <= 32) break;
             i++;
           }
-          pairs.push(idx, s.slice(st, i));
+          const tok = s.slice(st, i);
+          pairs.push(idx, tok === "-0" ? "0" : tok);
         }
       }
       while (s.charCodeAt(i) <= 32) i++;
