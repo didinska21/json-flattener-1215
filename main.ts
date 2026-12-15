@@ -56,10 +56,10 @@ function solve(s) {
     // s[i] is the opening quote; returns the decoded string
     const start = i + 1;
     const end = s.indexOf('"', start);
-    const bs = s.indexOf("\\", start);
-    if (bs === -1 || bs > end) {
+    const raw = s.slice(start, end);
+    if (!raw.includes("\\")) {
       i = end + 1;
-      return s.slice(start, end);
+      return raw;
     }
     let j = start;
     while (j < n) {
