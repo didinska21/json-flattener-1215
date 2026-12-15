@@ -9,3 +9,9 @@
 nested objects become `a.b.c` columns, arrays stay compact JSON, null and
 missing fields are empty, headers sort in JS default order, and fields are
 quoted exactly when RFC 4180 requires it.
+
+How it stays fast: one hand-rolled scan of the input text instead of a
+`JSON.parse` object graph, column paths interned in a trie, rows kept as
+sparse cell pairs, and each row emitted as comma-runs plus its cells — so a
+row with a dozen cells over hundreds of columns costs O(cells), not
+O(columns). Numbers and arrays are copied in their already-canonical form.
